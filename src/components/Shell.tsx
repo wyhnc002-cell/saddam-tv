@@ -249,7 +249,8 @@ function ConnectModal({
     <div className="fixed inset-0 z-[70] grid place-items-center bg-black/80 p-4" onClick={onClose}>
       <div className="w-full max-w-md rounded-2xl border border-[#f5c518]/30 bg-[#0b1220] p-5" onClick={(e) => e.stopPropagation()}>
         <h3 className="text-sm font-black text-[#ffe9a3]">{t("connect")}</h3>
-        <p className="mt-1 mb-4 text-[11px] text-white/50">{t("connectDesc")}</p>
+        <p className="mt-1 mb-1 text-[11px] text-white/50">{t("connectDesc")}</p>
+        <p className="mb-4 text-[10px] leading-relaxed text-[#ffe9a3]/70">{t("opPortalHint")}</p>
         <div className="space-y-2">
           <input value={portal} onChange={(e) => setPortal(e.target.value)} placeholder="http://portal.tv:8080 أو الصق رابط QR هنا" dir="ltr"
             className="w-full rounded-xl border border-white/15 bg-black/40 px-4 py-2.5 text-xs text-white outline-none focus:border-[#f5c518]" />

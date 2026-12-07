@@ -29,6 +29,43 @@ export const xtreamSubs = pgTable("xtream_subs", {
   createdAt: timestamp("created_at", { mode: "date", withTimezone: true }).notNull().defaultNow(),
 });
 
+/* ------------------------------------------------------------------ */
+/* SADDAM OPERATOR — a real Xtream-Codes-compatible backend            */
+/* ------------------------------------------------------------------ */
+
+/** Live channels served by YOUR operator. */
+export const operatorChannels = pgTable("operator_channels", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  logoUrl: text("logo_url"),
+  sourceUrl: text("source_url").notNull(),
+  groupId: text("group_id").notNull().default("general"),
+  createdAt: timestamp("created_at", { mode: "date", withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Movies (VOD) served by YOUR operator. */
+export const operatorVod = pgTable("operator_vod", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  coverUrl: text("cover_url"),
+  sourceUrl: text("source_url").notNull(),
+  containerExt: text("container_ext").notNull().default("mp4"),
+  rating: text("rating"),
+  createdAt: timestamp("created_at", { mode: "date", withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Subscribers of YOUR operator (Xtream-style credentials). */
+export const operatorSubs = pgTable("operator_subs", {
+  id: serial("id").primaryKey(),
+  username: text("username").notNull().unique(),
+  password: text("password").notNull(),
+  label: text("label"),
+  status: text("status").notNull().default("active"),
+  expiresAt: timestamp("expires_at", { mode: "date", withTimezone: true }),
+  maxConnections: integer("max_connections").notNull().default(1),
+  createdAt: timestamp("created_at", { mode: "date", withTimezone: true }).notNull().defaultNow(),
+});
+
 /** Key/value app settings (admin password hash, app name...). */
 export const settings = pgTable("settings", {
   key: text("key").primaryKey(),

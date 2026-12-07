@@ -27,7 +27,19 @@ function AdminApp() {
   const [authed, setAuthed] = useState<boolean | null>(null);
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState(false);
-  const [tab, setTab] = useState<"activations" | "subs" | "github" | "security">("activations");
+  const [tab, setTab] = useState<"activations" | "subs" | "operator" | "github" | "security">("activations");
+  const [opChannels, setOpChannels] = useState<any[]>([]);
+  const [opVod, setOpVod] = useState<any[]>([]);
+  const [opSubs, setOpSubs] = useState<any[]>([]);
+  const [m3uUrl, setM3uUrl] = useState("");
+  const [chName, setChName] = useState("");
+  const [chUrl, setChUrl] = useState("");
+  const [chGroup, setChGroup] = useState("");
+  const [vodName, setVodName] = useState("");
+  const [vodUrl, setVodUrl] = useState("");
+  const [subLabel, setSubLabel] = useState("");
+  const [subDays, setSubDays] = useState(365);
+  const [opMsg, setOpMsg] = useState<string | null>(null);
   const [activations, setActivations] = useState<ActivationRow[]>([]);
   const [subs, setSubs] = useState<SubRow[]>([]);
   const [qr, setQr] = useState<{ title: string; text: string } | null>(null);
@@ -57,13 +69,31 @@ function AdminApp() {
   const [baseSaved, setBaseSaved] = useState(false);
 
   const refresh = useCallback(async () => {
-    const [a, s] = await Promise.all([
+    const [a, s, o] = await Promise.all([
       fetch("/api/admin/activations").then((r) => (r.ok ? r.json() : null)).catch(() => null),
       fetch("/api/admin/xtream").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetch("/api/admin/operator").then((r) => (r.ok ? r.json() : null)).catch(() => null),
     ]);
     if (a?.rows) setActivations(a.rows);
     if (s?.rows) setSubs(s.rows);
+    if (o) {
+      setOpChannels(o.channels ?? []);
+      setOpVod(o.vod ?? []);
+      setOpSubs(o.subs ?? []);
+    }
   }, []);
+
+  const opPost = async (payload: Record<string, any>) => {
+    setOpMsg(null);
+    const res = await fetch("/api/admin/operator", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    setOpMsg(res.ok ? (data.inserted ? `+${data.inserted}` : t("saved")) : String(data.error ?? res.status));
+    if (res.ok) void refresh();
+  };
 
   useEffect(() => {
     (async () => {
@@ -252,6 +282,7 @@ function AdminApp() {
           {([
             ["activations", t("activations")],
             ["subs", t("subscriptions")],
+            ["operator", t("opTab")],
             ["github", t("github")],
             ["security", t("security")],
           ] as const).map(([k, label]) => (
@@ -404,6 +435,148 @@ function AdminApp() {
               {subs.length === 0 && <p className="col-span-2 py-8 text-center text-sm text-white/40">{t("noData")}</p>}
             </section>
           </>
+        )}
+
+        {tab === "operator" && (
+          <section className="space-y-5">
+            <div className="rounded-2xl border border-[#f5c518]/30 bg-gradient-to-r from-[#f5c518]/15 to-transparent p-5">
+              <h2 className="text-sm font-black text-[#ffe9a3]">{t("opTab")} — {t("opDesc")}</h2>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <code dir="ltr" className="rounded-lg bg-black/50 px-3 py-2 text-xs text-[#8ee38e]">
+                  {siteBase()}/operator
+                </code>
+                <button onClick={() => doCopy("opurl", `${siteBase()}/operator`)} className="rounded-lg border border-white/15 px-3 py-2 text-[10px] text-white/60 hover:border-white/40">
+                  {copied === "opurl" ? t("copied") : t("copy")}
+                </button>
+                <span className="text-[10px] text-white/50">{t("opPortalHint")}</span>
+              </div>
+            </div>
+
+            {/* subscribers */}
+            <div className="rounded-2xl border border-white/10 bg-[#0d1730]/70 p-5">
+              <div className="mb-3 flex flex-wrap items-center gap-2">
+                <h3 className="text-xs font-black text-[#ffe9a3]">{t("subsList")} ({opSubs.length})</h3>
+                <div className="ms-auto flex gap-2">
+                  <input value={subLabel} onChange={(e) => setSubLabel(e.target.value)} placeholder={t("label")} className={`${inputCls} w-32`} />
+                  <input type="number" min={1} value={subDays} onChange={(e) => setSubDays(Number(e.target.value))} className={`${inputCls} w-20`} />
+                  <button onClick={() => opPost({ action: "createSub", label: subLabel, days: subDays })} className={btnGold}>
+                    {t("createSub")}
+                  </button>
+                </div>
+              </div>
+              <div className="space-y-2">
+                {opSubs.map((s: any) => (
+                  <div key={s.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-black/30 px-3 py-2">
+                    <span className="font-mono text-xs font-bold text-[#8ee38e]" dir="ltr">{s.username}</span>
+                    <span className="font-mono text-xs text-white/50" dir="ltr">{s.password}</span>
+                    <span className="text-[10px] text-white/40">
+                      {s.expiresAt ? new Date(s.expiresAt).toLocaleDateString(lang === "ar" ? "ar-DZ" : "fr-FR") : "∞"}
+                    </span>
+                    <div className="ms-auto flex gap-1">
+                      <button
+                        onClick={() =>
+                          setQr({
+                            title: s.username,
+                            text: `${siteBase()}/?x=${encodeXtreamParam({
+                              portal: `${siteBase()}/operator`,
+                              username: s.username,
+                              password: s.password,
+                              label: s.label ?? "SADDAM Operator",
+                            })}`,
+                          })
+                        }
+                        className="rounded-lg border border-[#f5c518]/40 px-2.5 py-1 text-[10px] font-bold text-[#ffe9a3] hover:bg-[#f5c518]/10"
+                      >
+                        {t("qr")}
+                      </button>
+                      <button
+                        onClick={() =>
+                          doCopy(
+                            `subop${s.id}`,
+                            `${siteBase()}/?x=${encodeXtreamParam({
+                              portal: `${siteBase()}/operator`,
+                              username: s.username,
+                              password: s.password,
+                              label: s.label ?? "SADDAM Operator",
+                            })}`
+                          )
+                        }
+                        className="rounded-lg border border-white/15 px-2.5 py-1 text-[10px] text-white/60 hover:border-white/40"
+                      >
+                        {copied === `subop${s.id}` ? t("copied") : t("copy")}
+                      </button>
+                      <button onClick={() => opPost({ action: "delete", kind: "sub", id: s.id })} className="rounded-lg border border-red-500/30 px-2.5 py-1 text-[10px] text-red-300 hover:bg-red-500/10">
+                        {t("delete")}
+                      </button>
+                    </div>
+                  </div>
+                ))}
+                {opSubs.length === 0 && <p className="py-4 text-center text-xs text-white/40">{t("noData")}</p>}
+              </div>
+            </div>
+
+            {/* channels */}
+            <div className="rounded-2xl border border-white/10 bg-[#0d1730]/70 p-5">
+              <h3 className="mb-3 text-xs font-black text-[#ffe9a3]">{t("chansList")} ({opChannels.length})</h3>
+              <div className="flex flex-wrap gap-2">
+                <input value={m3uUrl} onChange={(e) => setM3uUrl(e.target.value)} placeholder="https://.../playlist.m3u" dir="ltr" className={`${inputCls} min-w-52 flex-1`} />
+                <button onClick={() => opPost({ action: "importM3u", url: m3uUrl })} className={btnGold}>
+                  {t("importM3u")}
+                </button>
+              </div>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <input value={chName} onChange={(e) => setChName(e.target.value)} placeholder={t("channelName")} className={`${inputCls} w-40`} />
+                <input value={chUrl} onChange={(e) => setChUrl(e.target.value)} placeholder={t("channelUrl")} dir="ltr" className={`${inputCls} min-w-48 flex-1`} />
+                <input value={chGroup} onChange={(e) => setChGroup(e.target.value)} placeholder={t("channelGroup")} className={`${inputCls} w-28`} />
+                <button
+                  onClick={() => opPost({ action: "addChannel", name: chName, sourceUrl: chUrl, groupId: chGroup || "general" })}
+                  disabled={!chName || !chUrl.startsWith("http")}
+                  className={btnGold}
+                >
+                  {t("addChannel")}
+                </button>
+              </div>
+              <div className="scroll-y mt-3 max-h-56 space-y-1 overflow-y-auto pe-1">
+                {opChannels.map((c: any) => (
+                  <div key={c.id} className="flex items-center gap-2 rounded-lg bg-black/30 px-3 py-1.5">
+                    <span className="min-w-0 flex-1 truncate text-[11px] font-bold text-white/80">{c.name}</span>
+                    <span className="rounded bg-white/10 px-1.5 py-0.5 text-[9px] text-white/50">{c.groupId}</span>
+                    <button onClick={() => opPost({ action: "delete", kind: "channel", id: c.id })} className="text-[10px] text-red-300 hover:underline">
+                      {t("delete")}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* vod */}
+            <div className="rounded-2xl border border-white/10 bg-[#0d1730]/70 p-5">
+              <h3 className="mb-3 text-xs font-black text-[#ffe9a3]">{t("vodList")} ({opVod.length})</h3>
+              <div className="flex flex-wrap gap-2">
+                <input value={vodName} onChange={(e) => setVodName(e.target.value)} placeholder={t("vodName")} className={`${inputCls} w-40`} />
+                <input value={vodUrl} onChange={(e) => setVodUrl(e.target.value)} placeholder={t("vodUrl")} dir="ltr" className={`${inputCls} min-w-48 flex-1`} />
+                <button
+                  onClick={() => opPost({ action: "addVod", name: vodName, sourceUrl: vodUrl })}
+                  disabled={!vodName || !vodUrl.startsWith("http")}
+                  className={btnGold}
+                >
+                  {t("addVod")}
+                </button>
+              </div>
+              <div className="scroll-y mt-3 max-h-40 space-y-1 overflow-y-auto pe-1">
+                {opVod.map((v: any) => (
+                  <div key={v.id} className="flex items-center gap-2 rounded-lg bg-black/30 px-3 py-1.5">
+                    <span className="min-w-0 flex-1 truncate text-[11px] font-bold text-white/80">{v.name}</span>
+                    <button onClick={() => opPost({ action: "delete", kind: "vod", id: v.id })} className="text-[10px] text-red-300 hover:underline">
+                      {t("delete")}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {opMsg && <p className="rounded-lg border border-[#22c55e]/40 bg-[#22c55e]/10 px-3 py-2 text-xs text-[#86efac]">{opMsg}</p>}
+          </section>
         )}
 
         {tab === "github" && (
