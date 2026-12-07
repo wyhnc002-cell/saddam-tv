@@ -1,0 +1,139 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background: #05080f;
+}
+
+/* ---------- scrollbars ---------- */
+.scroll-x::-webkit-scrollbar,
+.scroll-y::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgba(245, 197, 24, 0.25);
+  border-radius: 99px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(245, 197, 24, 0.5);
+}
+
+/* ---------- intro ---------- */
+@keyframes letterIn {
+  0% {
+    opacity: 0;
+    transform: translateY(26px) scale(0.7);
+    filter: blur(6px);
+  }
+  60% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.letter-in {
+  opacity: 0;
+  animation: letterIn 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards;
+}
+
+@keyframes shimmerBar {
+  0% {
+    transform: translateX(-150%);
+  }
+  100% {
+    transform: translateX(450%);
+  }
+}
+.shimmer-bar {
+  animation: shimmerBar 1.6s ease-in-out infinite;
+}
+[dir="rtl"] .shimmer-bar {
+  animation-name: shimmerBarRtl;
+}
+@keyframes shimmerBarRtl {
+  0% {
+    transform: translateX(150%);
+  }
+  100% {
+    transform: translateX(-450%);
+  }
+}
+
+@keyframes pulseSlow {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(1.12);
+  }
+}
+.animate-pulse-slow {
+  animation: pulseSlow 3s ease-in-out infinite;
+}
+
+.logo-glow {
+  filter: drop-shadow(0 0 26px rgba(245, 197, 24, 0.55));
+  animation: logoFloat 3.4s ease-in-out infinite;
+}
+@keyframes logoFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.intro-scanlines {
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.025) 0px,
+    rgba(255, 255, 255, 0.025) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  mix-blend-mode: overlay;
+}
+
+@keyframes scanLaser {
+  0%,
+  100% {
+    top: 12%;
+  }
+  50% {
+    top: 86%;
+  }
+}
+.scan-laser {
+  animation: scanLaser 2.2s ease-in-out infinite;
+  box-shadow: 0 0 14px rgba(245, 197, 24, 0.9);
+}
+
+/* ---------- misc ---------- */
+.line-clamp-4 {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+select option {
+  background: #0b1220;
+  color: #fff;
+}

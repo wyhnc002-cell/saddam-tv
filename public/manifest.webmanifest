@@ -1,0 +1,27 @@
+{
+  "name": "SADDAM TV",
+  "short_name": "SADDAM",
+  "description": "SADDAM — تطبيق ذهبي للبث المباشر والأفلام والمسلسلات",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#05080f",
+  "theme_color": "#05080f",
+  "lang": "ar",
+  "categories": ["entertainment", "video"],
+  "icons": [
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
