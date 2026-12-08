@@ -23,7 +23,7 @@ URL="$(npx --yes vercel deploy --prod --yes --token "$TOKEN" | tail -1)"
 echo ">> live at: $URL"
 
 echo ">> pushing database schema"
-DATABASE_URL="$DB_URL" npx --yes drizzle-kit push --force > /dev/null
+bash scripts/db-push.sh "$DB_URL" > /dev/null
 
 echo ">> configuring public base URL in admin"
 JAR=/tmp/saddam-admin.jar
