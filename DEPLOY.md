@@ -43,11 +43,28 @@ git push -u origin main
   بعد النشر حتى تحمل الرموز رابطك الدائم وليس رابط المعاينة المؤقت.
 - الرموز القديمة بصيغة JSON ما تزال مدعومة عند المسح من داخل التطبيق.
 
-## 5) الدفع التلقائي إلى GitHub بتوكن محفوظ
+## 5) تشغيل المشغل من الهاتف عبر Termux (مختبر محلي)
+```bash
+pkg update && pkg install nodejs git postgresql -y
+git clone https://github.com/wyhnc002-cell/saddam-tv.git && cd saddam-tv
+npm install
+initdb -D $HOME/pgdata
+pg_ctl -D $HOME/pgdata -l $HOME/pg.log start
+createdb saddam
+bash scripts/db-push.sh "postgresql://localhost:5432/saddam"
+NODE_OPTIONS=--max-old-space-size=3072 npm run build
+termux-wake-lock
+npx next start -H 0.0.0.0
+```
+- أجهزة نفس الواي فاي تفتح: `http://<IP-الهاتف>:3000` (اعرف IP بـ `ip a`).
+- الأدمين → «الرابط العام» = نفس الرابط ← رموز QR محلية تعمل داخل الشبكة.
+- حدود Termux: بلا دومين/HTTPS/استمرارية 24/7 → للنشر العام استعمل Vercel (القسم 2).
+
+## 6) الدفع التلقائي إلى GitHub بتوكن محفوظ
 1. `/admin` → تبويب «ربط GitHub» → الصق التوكن → تحقق (يُحفظ التوكن في السيرفر).
 2. من مجلد المشروع نفّذ: `bash scripts/push-github.sh`
    السكربت يقرأ التوكن المحفوظ، ينشئ المستودع باسم `saddam-tv` إن لم يوجد، ويرفع كل الكود.
 3.bديل: متغير بيئة `GITHUB_TOKEN` أو تمرير التوكن: `bash scripts/push-github.sh ghp_... اسم-المستودع`.
 
-## 5) كلمة سر الأدمين
+## 7) كلمة سر الأدمين
 الافتراضية `SADDAM-ADMIN` — غيّرها فوراً من تبويب **الأمان** في لوحة الأدمين.
