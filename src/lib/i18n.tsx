@@ -106,6 +106,7 @@ const dict: Record<string, { ar: string; fr: string }> = {
     ar: "ثبّت SADDAM على الهاتف أو التلفاز: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق». على تلفاز أندرويد افتح المتصفح وأدخل رابط الموقع ثم ثبّته من القائمة.",
     fr: "Sur téléphone/TV : ouvrez le site dans le navigateur puis « Ajouter à l'écran d'accueil » / « Installer l'application ».",
   },
+  installNow: { ar: "تثبيت التطبيق الآن", fr: "Installer maintenant" },
   language: { ar: "اللغة", fr: "Langue" },
   general: { ar: "عام", fr: "Général" },
   simpleHome: { ar: "واجهة بسيطة (أزرار كبيرة)", fr: "Accueil simple (grands boutons)" },

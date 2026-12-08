@@ -1,6 +1,7 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n";
+import { onInstallAvailability, promptInstall } from "@/lib/install";
 import {
   APP_VERSION,
   daysBetween,
@@ -72,6 +73,9 @@ export default function AccountSettings({
   const [installOpen, setInstallOpen] = useState(false);
   const [code, setCode] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
+  const [canInstall, setCanInstall] = useState(false);
+
+  useEffect(() => onInstallAvailability(setCanInstall), []);
 
   const doRecharge = async () => {
     setMsg(null);
@@ -219,6 +223,17 @@ export default function AccountSettings({
         )}
         {installOpen && (
           <Modal title={t("installApp")} onClose={() => setInstallOpen(false)}>
+            {canInstall && (
+              <button
+                onClick={async () => {
+                  const ok = await promptInstall();
+                  if (ok) setInstallOpen(false);
+                }}
+                className="mb-4 w-full rounded-xl bg-gradient-to-b from-[#ffe9a3] to-[#e0a800] py-3 text-sm font-black text-[#1a1400]"
+              >
+                {t("installNow")}
+              </button>
+            )}
             <p className="text-sm leading-relaxed text-white/70">{t("installDesc")}</p>
           </Modal>
         )}
